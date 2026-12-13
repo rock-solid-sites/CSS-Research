@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Fieldnotes</title><style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#11191e;color:#e9eff2;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1120px;margin:auto;padding:24px}h1{font-size:clamp(2.5rem,7vw,4.5rem);letter-spacing:-.06em;line-height:1;margin:.3em 0}h2{margin:0;font-size:1.65rem}a{color:#9bdeed}p{margin:.5em 0 1em}.muted,small{color:#afc0ca}nav{display:flex;flex-wrap:wrap;gap:8px 20px}main{display:grid;gap:24px}article{background:#1c272e;border:1px solid #43525a;border-radius:12px;padding:20px;min-width:0}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:10px}.tag,.status{font:600 .75rem/1.5 ui-monospace,monospace;color:#9bdeed;letter-spacing:.05em}.status{border:1px solid #52646f;padding:4px 8px;border-radius:4px}.status[data-ok=false],.warning{color:#f1cf88}.lab{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}.stage{display:grid;place-items:center;min-height:230px;padding:20px;background:radial-gradient(circle,#43525a 1px,transparent 1px) 0 0/18px 18px,#131d23;border-radius:8px;overflow:auto;min-width:0}.control{display:grid;gap:6px;margin-bottom:12px}.control label{display:flex;justify-content:space-between;font-size:.9rem;gap:10px}input[type=range]{width:100%;accent-color:#9bdeed}select{font:inherit;background:#11191e;color:inherit;padding:7px}details{margin-top:14px;border-top:1px solid #43525a;padding-top:12px}summary{cursor:pointer;color:#9bdeed}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#11191e;padding:12px;font: .82rem/1.5 monospace}a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f1cf88;outline-offset:3px}.warning{display:none}.unsupported .warning{display:block}.unsupported .native-only{display:none}footer{color:#afc0ca;font-size:.9rem}@media(max-width:700px){.lab{grid-template-columns:1fr}header,main,footer{padding:14px}.stage{padding:12px}}
+</style></head><body><header><div class="tag">ROCK SOLID SITES / CSS RESEARCH / 001</div><h1>CSS Fieldnotes</h1><p>Native browser experiments. Change parameters, examine the actual rendering and inspect the source. No simulated effects or framework rendering.</p><p id="engine" class="muted">Support checks require JavaScript.</p><nav aria-label="Experiments"><a href="#corner">01 Corner cutout</a><a href="#edge">02 Edge docking</a><a href="#profiles">03 Corner profiles</a><a href="#toolbar">04 Toolbar</a><a href="#grid">05 Grid rules</a></nav></header><main>
+<article id="corner" data-probe="shape"><div class="head"><h2>01 / Rounded corner cutout</h2><span class="status">Unchecked</span></div><p>A selection dot and its clearance determine the cutout. Reduce curvature to expose the polygon.</p><div class="lab"><div class="stage"><p class="warning">Rounded polygon borders unavailable in this browser.</p><div class="native-only corner-demo" id="corner-demo"><div class="cut-card"><strong>Selected surface</strong><small>Parametric contour</small></div><label class="check-dot"><input type="checkbox" checked aria-label="Select surface"><span aria-hidden="true">✓</span></label></div></div><div class="controls" data-controls="corner-demo"></div></div>
+<style id="css-corner">
+.corner-demo {
+  --check: 64px; --gap: 10px; --curve: 1;
+  --r: calc(var(--check) / 2 + var(--gap));
+  --c: calc(var(--r) * sqrt(2));
+  position: relative; width: min(100%, 370px);
+}
+.cut-card {
+  min-height: 240px;
+  padding: calc(var(--c) * 2 + 16px) 20px 20px;
+  background: #24364c; border: 5px solid #6499ff;
+  border-shape: polygon(round calc(var(--r) * var(--curve)),
+    0 var(--c), var(--c) calc(var(--c) * 2),
+    calc(var(--c) * 2) var(--c), var(--c) 0,
+    100% 0, 100% 100%, 0 100%);
+}
+.cut-card small {display:block}
+.check-dot {
+  position: absolute; top: var(--c); left: var(--c);
+  transform: translate(-50%, -50%);
+  width: var(--check); aspect-ratio: 1;
+  display: grid; place-items: center;
+  border-radius: 50%; background: #6499ff; color: #102035;
+}
+.check-dot input {appearance:none;position:absolute;inset:0;margin:0;width:100%;height:100%;border-radius:inherit;cursor:pointer}
+.check-dot span {font-size:calc(var(--check) * .55);font-weight:800;pointer-events:none}
+.check-dot:has(input:not(:checked)) {background:#34445a}
+.check-dot:has(input:not(:checked)) span {visibility:hidden}
+</style><details><summary>Actual CSS and markup</summary><pre data-source="css-corner"></pre><pre data-markup="corner-demo"></pre></details><p><small>Inspiration: <a href="https://bsky.app/profile/haz.dev/post/3n4bmjux6sk2s">Haz’s rounded checkbox</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-shape">border-shape</a></small></p></article>
+<article id="edge" data-probe="shape"><div class="head"><h2>02 / Edge docking</h2><span class="status">Unchecked</span></div><p>Move a circular object along a notched top edge.</p><div class="lab"><div class="stage"><p class="warning">Rounded polygon borders unavailable.</p><div class="native-only edge-demo" id="edge-demo"><div class="edge-card">Attached object</div><div class="edge-dot" aria-hidden="true">+</div></div></div><div class="controls" data-controls="edge-demo"></div></div>
+<style id="css-edge">
+.edge-demo {
+  --pos:50%; --size:54px; --gap:8px;
+  --r:calc(var(--size) / 2 + var(--gap));
+  --c:calc(var(--r) * sqrt(2));
+  position:relative;width:min(100%,370px);margin-top:calc(var(--size) / 2);
+}
+.edge-card {
+  min-height:175px;padding:calc(var(--c) + 25px) 20px 20px;
+  background:#243d36;border:4px solid #7ddbb4;
+  border-shape:polygon(round var(--r),
+    0 0, calc(var(--pos) - var(--c)) 0,
+    var(--pos) var(--c),calc(var(--pos) + var(--c)) 0,
+    100% 0,100% 100%,0 100%);
+}
+.edge-dot {
+  position:absolute;top:0;left:var(--pos);
+  transform:translate(-50%,-50%);width:var(--size);aspect-ratio:1;
+  display:grid;place-items:center;border-radius:50%;background:#7ddbb4;
+  color:#17291f;font-size:calc(var(--size) * .6);font-weight:700;
+}
+</style><details><summary>Actual CSS and markup</summary><pre data-source="css-edge"></pre><pre data-markup="edge-demo"></pre></details><small>Experimental geometry; exact clearance needs visual qualification.</small></article>
+<article id="profiles" data-probe="profiles"><div class="head"><h2>03 / Corner profiles</h2><span class="status">Unchecked</span></div><p>Change the profile of ordinary border-radius corners.</p><div class="lab"><div class="stage"><p class="warning">corner-shape unavailable.</p><div class="native-only profile-demo" id="profile-demo">Surface</div></div><div class="controls" data-controls="profile-demo"></div></div>
+<style id="css-profiles">
+.profile-demo {
+  --profile:round;--radius:38px;
+  width:min(100%,260px);height:160px;display:grid;place-items:center;
+  border:4px solid #daa8f5;background:#40324e;
+  border-radius:var(--radius);corner-shape:var(--profile);
+}
+</style><details><summary>Actual CSS and markup</summary><pre data-source="css-profiles"></pre><pre data-markup="profile-demo"></pre></details><small><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/corner-shape">Reference</a></small></article>
+<article id="toolbar" data-probe="toolbar"><div class="head"><h2>04 / Wrapping toolbar</h2><span class="status">Unchecked</span></div><p>Four groups wrap as available width changes. Native rules paint between groups. Icons are illustrative, not editing commands.</p><div class="lab"><div class="stage"><p class="warning">Some native features unavailable; no simulated separators. Normal wrapping remains visible.</p><div class="tool-demo" id="tool-demo"><div><b>B</b><i>I</i><u>U</u><s>S</s></div><div><span>≡</span><span>☰</span><span>≡</span></div><div><span>↗</span><span>▧</span></div><div><span>↶</span><span>↷</span></div></div></div><div><div class="controls" data-controls="tool-demo"></div><small id="tool-support"></small></div></div>
+<style id="css-toolbar">
+.tool-demo {
+  --width:360px;--wrap:wrap;--inset:8px;
+  width:min(100%,var(--width));display:flex;
+  flex-wrap:var(--wrap);gap:.5rem 1rem;padding:8px;
+  background:#26323b;border:1px solid #71828f;
+  column-rule:1px solid #a5b3bf;
+  column-rule-inset:var(--inset);row-rule:1px dashed #71828f;
+}
+.tool-demo > div {display:flex;align-items:center;gap:12px;padding:10px 4px}
+.tool-demo > div > * {min-width:12px;text-align:center}
+</style><details><summary>Actual CSS and markup</summary><pre data-source="css-toolbar"></pre><pre data-markup="tool-demo"></pre></details><small><a href="https://developer.chrome.com/blog/gap-decorations-stable">Gap decorations</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/flex-wrap">Flex wrapping</a></small></article>
+<article id="grid" data-probe="gaps"><div class="head"><h2>05 / Grid separators</h2><span class="status">Unchecked</span></div><p>Native decoration of gutters without separator elements.</p><div class="lab"><div class="stage"><p class="warning">Gap rules unavailable; plain grid shown.</p><div class="grid-demo" id="grid-demo"><div>01</div><div>02</div><div>03</div><div>04</div><div>05</div><div>06</div></div></div><div class="controls" data-controls="grid-demo"></div></div>
+<style id="css-grid">
+.grid-demo {
+  --columns:3;--gap:24px;--rule:solid;
+  display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));
+  gap:var(--gap);width:min(100%,400px);
+  column-rule:2px var(--rule) #e7b975;row-rule:2px var(--rule) #8dd8e7;
+}
+.grid-demo > div {display:grid;place-items:center;min-height:64px;background:#26323b}
+</style><details><summary>Actual CSS and markup</summary><pre data-source="css-grid"></pre><pre data-markup="grid-demo"></pre></details><small><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Gaps">CSS gaps reference</a></small></article>
+</main><footer>Support checks indicate declaration parsing, not verified visual correctness or performance. <a href="https://github.com/rock-solid-sites/CSS-Research">Repository</a> · <a href="https://chrome.dev/css-wrapped-2026/">CSS Wrapped 2026</a></footer>
+<script>
+const $=id=>document.getElementById(id), supports=(p,v)=>CSS.supports(p,v);
+const shape=supports('border-shape','polygon(round 10px, 0 0,100% 0,100% 100%,0 100%)')&&supports('width','calc(10px * sqrt(2))');
+const profiles=supports('corner-shape','scoop'),gaps=supports('row-rule','1px solid red')&&supports('column-rule-inset','1px');
+const balance=['wrap balance','balance'].find(v=>supports('flex-wrap',v));
+const probes={shape,profiles,gaps,toolbar:gaps&&!!balance};
+document.querySelectorAll('[data-probe]').forEach(el=>{let ok=probes[el.dataset.probe];el.classList.toggle('unsupported',!ok);let b=el.querySelector('.status');b.dataset.ok=ok;b.textContent=ok?'Syntax supported':'Unsupported / partial'});
+$('engine').textContent='Browser: '+navigator.userAgent;
+$('tool-support').textContent='Gap rules: '+(gaps?'syntax supported':'unavailable')+' · balance: '+(balance||'unavailable');
+document.querySelectorAll('[data-source]').forEach(el=>el.textContent=$(el.dataset.source).textContent.trim());
+document.querySelectorAll('[data-markup]').forEach(el=>el.textContent=$(el.dataset.markup).outerHTML);
+const configs={
+'corner-demo':[['Check diameter','--check',30,84,64,'px'],['Clearance','--gap',2,24,10,'px'],['Curvature','--curve',0,1.5,1,'',.05]],
+'edge-demo':[['Position','--pos',35,65,50,'%'],['Object diameter','--size',24,72,54,'px'],['Clearance','--gap',2,16,8,'px']],
+'profile-demo':[['Profile','--profile',['round','squircle','bevel','scoop','notch','square']],['Radius','--radius',0,75,38,'px']],
+'tool-demo':[['Available width','--width',160,440,360,'px'],['Wrapping','--wrap',balance?['wrap',balance]:['wrap']],['Rule inset','--inset',0,16,8,'px']],
+'grid-demo':[['Columns','--columns',2,4,3,''],['Gap','--gap',8,42,24,'px'],['Rule style','--rule',['solid','dashed','dotted']]]};
+document.querySelectorAll('[data-controls]').forEach(parent=>{
+ const target=$(parent.dataset.controls);configs[target.id].forEach(([name,prop,min,max,value,unit='',step=1],i)=>{
+ const block=document.createElement('div');block.className='control';
+ const label=document.createElement('label'),out=document.createElement('output');label.textContent=name;label.append(out);
+ let input;if(Array.isArray(min)){input=document.createElement('select');min.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;input.append(o)})}
+ else{input=document.createElement('input');input.type='range';Object.assign(input,{min,max,value,step})}
+ input.id=target.id+'-control-'+i;label.htmlFor=input.id;
+ const update=()=>{const v=input.value+unit;target.style.setProperty(prop,v);out.textContent=v};
+ input.addEventListener('input',update);input.addEventListener('change',update);block.append(label,input);parent.append(block);update();
+ });
+});
+</script></body></html>
